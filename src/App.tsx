@@ -101,29 +101,71 @@ export default function App() {
   };
 
   return (
-    <div style={{ textAlign: "center", marginTop: "20px" }}>
-      <h2>Event Check-In</h2>
+    <main className="app">
+      <header className="header">
+        <h1>Event Admin</h1>
+        <p>
+          {loading
+            ? "Checking registration..."
+            : registration
+              ? "Verify participant details"
+              : "Align the QR code within the scanner frame"}
+        </p>
+      </header>
 
-      {!registration && <video ref={videoRef} style={{ width: "400px" }} />}
-
-      {loading && <p>Checking registration...</p>}
-
-      {registration && (
-        <div>
-          <h3>{registration.name}</h3>
-          <p>Attended: {registration.attended ? "Yes" : "No"}</p>
-
-          <img src={registration.id_card_url} alt="Profile" />
-
-          {!registration.attended && (
-            <button onClick={markAsAttended}>Mark as Attended</button>
-          )}
-
-          <br />
-          <br />
-          <button onClick={reset}>Scan Next</button>
+      {!registration && (
+        <div className="scanner-container">
+          <video ref={videoRef} className="video-feed" />
+          <div className="scanner-overlay">
+            <div className="scan-box">
+              <div className="corner corner-tl" />
+              <div className="corner corner-tr" />
+              <div className="corner corner-bl" />
+              <div className="corner corner-br" />
+              <div className="scanning-line" />
+            </div>
+          </div>
         </div>
       )}
-    </div>
+
+      {registration && (
+        <div className="info-card">
+          <div className="profile-image-container">
+            <img
+              src={registration.id_card_url}
+              alt="Profile"
+              className="profile-image"
+            />
+          </div>
+          <div className="details">
+            <h2>{registration.name}</h2>
+            <div
+              className={`status-tag ${registration.attended ? "attended" : "pending"}`}
+            >
+              <div className="dot" />
+              {registration.attended ? "Already Attended" : "Not Checked In"}
+            </div>
+
+            <div className="actions">
+              {!registration.attended && (
+                <button className="primary-btn" onClick={markAsAttended}>
+                  Confirm Entry
+                </button>
+              )}
+              <button className="secondary-btn" onClick={reset}>
+                Scan Next
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {!registration && (
+        <div className="status-badge" style={{ marginTop: "2rem" }}>
+          <div className="pulse" />
+          <span>{loading ? "Processing..." : "Scanner Ready"}</span>
+        </div>
+      )}
+    </main>
   );
 }
