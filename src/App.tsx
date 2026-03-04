@@ -31,76 +31,6 @@ export default function App() {
   const [totalCount, setTotalCount] = useState(0);
   const PAGE_SIZE = 1000;
 
-  useEffect(() => {
-    if (activeTab === "scanner" && !registration) {
-      startScanner();
-    } else {
-      stopScanner();
-    }
-    return () => {
-      stopScanner();
-    };
-  }, [registration, activeTab]);
-
-  useEffect(() => {
-    if (activeTab === "list") {
-      fetchAllRegistrations();
-    }
-  }, [activeTab, page]);
-
-  useEffect(() => {
-    if (activeTab === "list") {
-      const handler = setTimeout(() => {
-        if (page !== 0) {
-          setPage(0);
-        } else {
-          fetchAllRegistrations();
-        }
-      }, 400);
-      return () => clearTimeout(handler);
-    }
-  }, [searchTerm]);
-
-  const startScanner = async () => {
-    try {
-      const reader = new BrowserMultiFormatReader();
-
-      if (videoRef.current) {
-        controlsRef.current = await reader.decodeFromVideoDevice(
-          undefined,
-          videoRef.current,
-          async (result) => {
-            if (result && !loading) {
-              const text = result.getText();
-              console.log("Scanned:", text);
-
-              // 1. STOP immediately to prevent loops
-              stopScanner();
-
-              // 2. Process the ID
-              await fetchRegistration(text);
-            }
-          },
-        );
-      }
-    } catch (err) {
-      console.error("Scanner error:", err);
-    }
-  };
-
-  const stopScanner = () => {
-    if (controlsRef.current) {
-      controlsRef.current.stop();
-      controlsRef.current = null;
-    }
-
-    if (videoRef.current?.srcObject) {
-      const stream = videoRef.current.srcObject as MediaStream;
-      stream.getTracks().forEach((track) => track.stop());
-      videoRef.current.srcObject = null;
-    }
-  };
-
   const fetchAllRegistrations = async () => {
     setLoading(true);
     const from = page * PAGE_SIZE;
@@ -149,6 +79,76 @@ export default function App() {
     setRegistration(data);
     setLoading(false);
   };
+
+  const startScanner = async () => {
+    try {
+      const reader = new BrowserMultiFormatReader();
+
+      if (videoRef.current) {
+        controlsRef.current = await reader.decodeFromVideoDevice(
+          undefined,
+          videoRef.current,
+          async (result) => {
+            if (result && !loading) {
+              const text = result.getText();
+              console.log("Scanned:", text);
+
+              // 1. STOP immediately to prevent loops
+              stopScanner();
+
+              // 2. Process the ID
+              await fetchRegistration(text);
+            }
+          },
+        );
+      }
+    } catch (err) {
+      console.error("Scanner error:", err);
+    }
+  };
+
+  const stopScanner = () => {
+    if (controlsRef.current) {
+      controlsRef.current.stop();
+      controlsRef.current = null;
+    }
+
+    if (videoRef.current?.srcObject) {
+      const stream = videoRef.current.srcObject as MediaStream;
+      stream.getTracks().forEach((track) => track.stop());
+      videoRef.current.srcObject = null;
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab === "scanner" && !registration) {
+      startScanner();
+    } else {
+      stopScanner();
+    }
+    return () => {
+      stopScanner();
+    };
+  }, [registration, activeTab]);
+
+  useEffect(() => {
+    if (activeTab === "list") {
+      fetchAllRegistrations();
+    }
+  }, [activeTab, page]);
+
+  useEffect(() => {
+    if (activeTab === "list") {
+      const handler = setTimeout(() => {
+        if (page !== 0) {
+          setPage(0);
+        } else {
+          fetchAllRegistrations();
+        }
+      }, 400);
+      return () => clearTimeout(handler);
+    }
+  }, [searchTerm]);
 
   const markAsAttended = async () => {
     if (!registration) return;
